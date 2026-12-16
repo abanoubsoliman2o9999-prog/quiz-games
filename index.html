@@ -1,0 +1,610 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#11132f">
+<title>QUIZ-GAMES</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#10112c;
+--card:rgba(255,255,255,.10);
+--text:#fff;
+--muted:#c8c8df;
+--accent:#9b75ff;
+}
+body.light{
+--bg:#edf0ff;
+--card:rgba(255,255,255,.55);
+--text:#252044;
+--muted:#66617e;
+}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+min-height:100vh;
+overflow-x:hidden;
+transition:.4s;
+}
+body:before,body:after{
+content:"";
+position:fixed;
+width:80vw;height:80vw;
+border-radius:50%;
+filter:blur(90px);
+opacity:.55;
+z-index:-1;
+animation:float 12s infinite alternate ease-in-out;
+pointer-events:none;
+}
+body:before{
+background:radial-gradient(circle,#873bff,transparent 70%);
+top:-35%;right:-25%;
+}
+body:after{
+background:radial-gradient(circle,#00c7ef,transparent 70%);
+bottom:-35%;left:-25%;
+animation-delay:-6s;
+}
+@keyframes float{
+to{transform:translate(15vw,12vh) scale(1.25)}
+}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;color:white}
+.hidden{display:none!important}
+.page{min-height:100vh;padding:22px 16px 40px}
+.container{max-width:650px;margin:auto}
+.card{
+background:var(--card);
+border:1px solid rgba(255,255,255,.15);
+border-radius:25px;
+padding:20px;
+backdrop-filter:blur(22px);
+-webkit-backdrop-filter:blur(22px);
+box-shadow:0 12px 40px #0002;
+}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:32px}
+p{color:var(--muted);line-height:1.8}
+.brand{
+font-size:32px;font-weight:900;
+background:linear-gradient(100deg,#c49aff,#55dfff);
+-webkit-background-clip:text;
+color:transparent;
+}
+.sub{font-size:13px;color:var(--muted)}
+.primary{
+background:linear-gradient(110deg,#925cff,#397fff);
+padding:15px 22px;border-radius:17px;
+width:100%;font-weight:bold;
+box-shadow:0 8px 25px #754cff55;
+transition:.2s;
+}
+.primary:active{transform:scale(.97)}
+.secondary{
+background:rgba(255,255,255,.13);
+padding:13px;border-radius:15px;
+color:var(--text);
+}
+input,select{
+width:100%;padding:15px;
+border-radius:15px;
+border:1px solid #ffffff30;
+background:rgba(255,255,255,.12);
+color:var(--text);
+outline:none;margin:9px 0 18px;
+}
+select option{color:#222}
+label{display:block;margin-top:10px;color:var(--muted)}
+.topbar{
+display:flex;align-items:center;
+justify-content:space-between;margin-bottom:25px;
+}
+.menuBtn{
+font-size:24px;background:var(--card);
+border-radius:14px;padding:9px 14px;
+}
+.avatar{
+width:85px;height:85px;border-radius:50%;
+object-fit:cover;background:#ffffff20;
+border:3px solid #a88aff;
+}
+.profileHead{text-align:center;margin-bottom:20px}
+.gameCard{
+padding:24px;border-radius:24px;
+background:var(--card);
+border:1px solid #ffffff25;
+margin:15px 0;cursor:pointer;
+transition:.25s;
+}
+.gameCard:active{transform:scale(.98)}
+.gameIcon{font-size:35px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{
+background:var(--card);padding:16px;
+border-radius:18px;text-align:center;
+}
+.stat strong{display:block;font-size:25px;margin:8px}
+.muted{color:var(--muted)}
+.drawer{
+position:fixed;inset:0;background:#0008;
+z-index:10;display:flex;
+}
+.drawerPanel{
+width:min(310px,85%);height:100%;
+background:#171936;
+padding:25px;
+box-shadow:0 0 40px #0005;
+animation:slide .25s ease;
+}
+@keyframes slide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.drawer button{
+display:block;width:100%;text-align:right;
+background:transparent;padding:17px;
+border-radius:13px;color:white;
+font-size:16px;
+}
+.drawer button:active{background:#ffffff18}
+.question{
+font-size:23px;line-height:1.7;
+text-align:center;margin:25px 0;
+}
+.option{
+width:100%;text-align:right;
+padding:17px 18px;margin:8px 0;
+border-radius:19px;
+color:var(--text);
+background:var(--card);
+border:1px solid #ffffff25;
+transition:transform .25s,box-shadow .25s,background .25s;
+}
+.option.selected{
+transform:translateY(-5px) scale(1.025);
+background:linear-gradient(110deg,#8955e855,#2589ff55);
+box-shadow:0 9px 28px #9270ff55;
+border-color:#b49aff;
+}
+.progress{
+display:flex;gap:5px;margin:20px 0;
+}
+.progress span{
+height:6px;flex:1;border-radius:20px;
+background:#ffffff25;
+}
+.progress span.done{background:linear-gradient(90deg,#a76aff,#4ddfff)}
+.feedback{
+text-align:center;padding:18px;
+border-radius:18px;margin:15px 0;
+animation:pop .3s ease;
+}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.good{background:#21c77b30;color:#5dffb0}
+.bad{background:#ff557730;color:#ff9eae}
+.bigScore{font-size:55px;font-weight:900;text-align:center}
+.center{text-align:center}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar{
+height:12px;background:#ffffff25;
+border-radius:20px;overflow:hidden;margin:15px 0;
+}
+.bar div{
+height:100%;width:0%;
+background:linear-gradient(90deg,#a56aff,#39d9ff);
+border-radius:20px;transition:.5s;
+}
+.toast{
+position:fixed;top:45%;left:50%;
+transform:translate(-50%,-50%);
+background:#22264b;color:white;
+padding:17px 28px;border-radius:18px;
+z-index:30;box-shadow:0 10px 40px #0005;
+animation:pop .3s;
+}
+#confetti{
+position:fixed;inset:0;pointer-events:none;
+z-index:20;overflow:hidden;
+}
+.conf{
+position:absolute;top:-15px;
+width:9px;height:13px;
+animation:fall 2.4s linear forwards;
+}
+@keyframes fall{
+to{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+</style>
+</head>
+
+<body>
+<canvas id="confetti"></canvas>
+
+<!-- تسجيل الدخول -->
+<section id="login" class="page">
+<div class="container center" style="padding-top:16vh">
+<div class="brand">QUIZ-GAMES</div>
+<p>اختبر معلوماتك واستمتع بالتحدي!</p>
+<div class="card" style="margin-top:35px;text-align:right">
+<h2 class="center">أهلاً بك 👋</h2>
+<label>اكتب اسمك</label>
+<input id="loginName" placeholder="اسم اللاعب">
+<button class="primary" onclick="login()">دخول</button>
+</div>
+</div>
+</section>
+
+<!-- التطبيق -->
+<section id="app" class="page hidden">
+<div class="container">
+<div class="topbar">
+<button class="menuBtn" onclick="drawer(true)">☰</button>
+<div class="brand" style="font-size:23px">QUIZ-GAMES</div>
+<button class="menuBtn" onclick="showPage('home')">⌂</button>
+</div>
+
+<!-- الرئيسية -->
+<div id="home">
+<div class="card">
+<p>أهلاً بك،</p>
+<h1 id="welcome">اللاعب 👋</h1>
+<p>مستعد تختبر معلوماتك؟</p>
+</div>
+<div class="gameCard" onclick="showPage('levels')">
+<div class="gameIcon">🧠</div>
+<h2>أسئلة عامة</h2>
+<p>اختبر معلوماتك في مجالات مختلفة.</p>
+<button class="primary">العب الآن ←</button>
+</div>
+<div class="grid2">
+<div class="stat"><span>🏆</span><strong id="homeWins">0</strong><small>مرات الفوز</small></div>
+<div class="stat"><span>⭐</span><strong id="homeCorrect">0</strong><small>إجابات صحيحة</small></div>
+</div>
+</div>
+
+<!-- المستويات -->
+<div id="levels" class="hidden">
+<h1>اختر المستوى</h1>
+<p>اختار مستوى يناسب تحديك.</p>
+<div class="gameCard" onclick="startGame('Easy')">
+<h2>🌱 Easy</h2><p>أسئلة سهلة</p>
+</div>
+<div class="gameCard" onclick="startGame('Normal')">
+<h2>⭐ Normal</h2><p>أسئلة متوسطة</p>
+</div>
+<div class="gameCard" onclick="startGame('Hard')">
+<h2>🔥 Hard</h2><p>أسئلة صعبة</p>
+</div>
+</div>
+
+<!-- اللعب -->
+<div id="game" class="hidden">
+<div class="row">
+<span id="levelLabel">Easy</span>
+<span id="counter">01 من 10</span>
+</div>
+<div class="progress" id="progress"></div>
+<div class="card">
+<div class="question" id="questionText"></div>
+<div id="options"></div>
+<div id="feedback"></div>
+<button id="answerBtn" class="primary" onclick="submitAnswer()">إجابة</button>
+<button id="nextBtn" class="primary hidden" onclick="nextQuestion()">السؤال التالي ←</button>
+</div>
+</div>
+
+<!-- النتيجة -->
+<div id="result" class="hidden">
+<div class="card center">
+<div style="font-size:65px" id="resultIcon">🏆</div>
+<h1 id="resultTitle">أحسنت!</h1>
+<div class="bigScore" id="score">0/10</div>
+<p id="resultText"></p>
+<div class="grid2">
+<div class="stat"><strong id="rightCount">0</strong>صحيحة</div>
+<div class="stat"><strong id="wrongCount">0</strong>خاطئة</div>
+</div>
+<p id="resultStatus"></p>
+<button class="primary" onclick="showPage('levels')">العب مرة أخرى</button>
+<button class="secondary" style="width:100%;margin-top:10px" onclick="showPage('home')">الرئيسية</button>
+</div>
+</div>
+
+<!-- الملف الشخصي -->
+<div id="profile" class="hidden">
+<h1>الملف الشخصي</h1>
+<div class="card">
+<div class="profileHead">
+<img id="avatar" class="avatar" alt="الصورة الشخصية">
+<h2 id="profileName"></h2>
+</div>
+<label>الاسم</label>
+<input id="editName">
+<label>الجنس</label>
+<select id="gender">
+<option value="">اختر</option>
+<option>ذكر</option><option>أنثى</option>
+</select>
+<label>الصورة الشخصية</label>
+<input type="file" id="photoInput" accept="image/*">
+<button class="primary" onclick="saveProfile()">حفظ التغييرات</button>
+</div>
+<div class="card" style="margin-top:15px">
+<h2>مستواك ⭐</h2>
+<h3 id="rankName">مبتدئ 🌱</h3>
+<p id="rankText">ابدأ اللعب لتطوير مستواك.</p>
+<div class="bar"><div id="rankBar"></div></div>
+<div class="grid2">
+<div class="stat"><strong id="profilePlays">0</strong>مرات اللعب</div>
+<div class="stat"><strong id="profileWins">0</strong>مرات الفوز</div>
+</div>
+</div>
+</div>
+
+<!-- الإنجازات -->
+<div id="achievements" class="hidden">
+<h1>إنجازاتي 🏆</h1>
+<p>إحصائياتك في كل مستوى.</p>
+<div id="achievementCards"></div>
+</div>
+
+<!-- الصوت -->
+<div id="sound" class="hidden">
+<h1>الصوت 🔊</h1>
+<div class="card">
+<div class="row"><span>🎵 الموسيقى الخلفية</span><input type="checkbox" id="musicToggle" style="width:25px;margin:0" onchange="toggleMusic()"></div>
+<p>موسيقى هادئة أثناء اللعب.</p>
+<hr style="border-color:#ffffff25">
+<div class="row"><span>📳 الاهتزاز</span><input type="checkbox" id="vibrateToggle" style="width:25px;margin:0" onchange="saveSettings()"></div>
+<p>اهتزاز خفيف عند التفاعل.</p>
+</div>
+</div>
+
+<!-- حول التطبيق -->
+<div id="about" class="hidden">
+<div class="card center">
+<div class="brand">QUIZ-GAMES</div>
+<div style="font-size:55px;margin:20px">🧠</div>
+<h2>حول التطبيق</h2>
+<p>لعبة أسئلة عامة لاختبار معلوماتك وتطوير مهاراتك.</p>
+<p>الإصدار 1.0.0</p>
+</div>
+</div>
+
+<!-- الإعدادات -->
+<div id="settings" class="hidden">
+<h1>الإعدادات ⚙️</h1>
+<div class="card">
+<div class="row">
+<span>🌙 الوضع الداكن</span>
+<input id="darkToggle" type="checkbox" checked style="width:25px;margin:0" onchange="toggleTheme()">
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- القائمة الجانبية -->
+<div id="drawer" class="drawer hidden" onclick="drawer(false)">
+<div class="drawerPanel" onclick="event.stopPropagation()">
+<div class="brand" style="font-size:25px;margin-bottom:25px">QUIZ-GAMES</div>
+<button onclick="showPage('home');drawer(false)">⌂ الرئيسية</button>
+<button onclick="showPage('profile');drawer(false)">👤 الملف الشخصي</button>
+<button onclick="showPage('achievements');drawer(false)">🏆 إنجازاتي</button>
+<button onclick="showPage('sound');drawer(false)">🔊 الصوت</button>
+<button onclick="showPage('about');drawer(false)">ℹ️ حول التطبيق</button>
+<button onclick="showPage('settings');drawer(false)">⚙️ الإعدادات</button>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let user=JSON.parse(localStorage.getItem('quizUser')||'null');
+let stats=JSON.parse(localStorage.getItem('quizStats')||'{}');
+let settings=JSON.parse(localStorage.getItem('quizSettings')||'{"music":false,"vibrate":true,"dark":true}');
+let selected=null,index=0,correct=0,wrong=0,level='Easy',answered=false;
+let photo=user?.photo||'';
+
+const questions={
+Easy:[
+['ما عاصمة مصر؟',['القاهرة','الإسكندرية','أسوان','طنطا'],0],
+['كم عدد أيام الأسبوع؟',['5','6','7','8'],2],
+['ما الكوكب الأحمر؟',['الأرض','المريخ','الزهرة','زحل'],1],
+['ما أكبر حيوان بري؟',['الفيل','الأسد','الزرافة','الحصان'],0],
+['كم عدد ألوان قوس قزح؟',['5','6','7','8'],2],
+['ما لغة مصر الرسمية؟',['الإنجليزية','الفرنسية','العربية','الإيطالية'],2],
+['ما ناتج 5 + 5؟',['8','9','10','11'],2],
+['أي حيوان يُسمى ملك الغابة؟',['النمر','الأسد','الفيل','الدب'],1],
+['ما عاصمة فرنسا؟',['روما','باريس','مدريد','لندن'],1],
+['ما العضو الذي يضخ الدم؟',['المخ','القلب','الرئة','الكبد'],1]
+],
+Normal:[
+['ما أكبر محيط في العالم؟',['الأطلسي','الهندي','الهادئ','المتجمد'],2],
+['ما عاصمة اليابان؟',['سيول','طوكيو','بكين','بانكوك'],1],
+['كم عدد عظام الإنسان البالغ تقريباً؟',['106','206','306','406'],1],
+['من رسم الموناليزا؟',['بيكاسو','فان جوخ','ليوناردو دافنشي','رامبرانت'],2],
+['ما الغاز الأكثر وجوداً في الغلاف الجوي؟',['الأكسجين','النيتروجين','ثاني أكسيد الكربون','الهيدروجين'],1],
+['ما وحدة قياس شدة التيار؟',['الفولت','الأمبير','الواط','الأوم'],1],
+['في أي قارة تقع الأرجنتين؟',['أوروبا','آسيا','أمريكا الجنوبية','أفريقيا'],2],
+['ما أسرع حيوان بري؟',['الأسد','الفهد','النمر','الغزال'],1],
+['كم عدد كواكب المجموعة الشمسية؟',['7','8','9','10'],1],
+['ما عاصمة كندا؟',['تورونتو','فانكوفر','أوتاوا','مونتريال'],2]
+],
+Hard:[
+['ما العنصر الكيميائي الذي رمزه W؟',['الفضة','التنجستن','القصدير','الزنك'],1],
+['ما أعمق نقطة معروفة في المحيطات؟',['خندق ماريانا','خندق بورتوريكو','خندق جاوة','خندق بيرو'],0],
+['في أي عام انتهت الحرب العالمية الثانية؟',['1943','1944','1945','1946'],2],
+['ما اسم العالم صاحب قوانين الحركة؟',['نيوتن','أينشتاين','غاليلو','فاراداي'],0],
+['ما أكبر أقمار زحل؟',['أوروبا','تيتان','غانيميد','آيو'],1],
+['ما اللغة الأصلية لكتاب الإلياذة؟',['اللاتينية','اليونانية القديمة','السنسكريتية','العبرية'],1],
+['كم عدد أضلاع المجسم العشريني الوجوه؟',['20','24','30','36'],2],
+['ما وحدة قياس المقاومة الكهربائية؟',['الأمبير','الفولت','الأوم','الجول'],2],
+['ما عاصمة منغوليا؟',['أولان باتور','بيشكيك','طشقند','دوشنبه'],0],
+['ما اسم العملية التي تصنع بها النباتات غذاءها؟',['التنفس','البناء الضوئي','التخمّر','التبخر'],1]
+]
+};
+
+function save(){
+localStorage.setItem('quizUser',JSON.stringify(user));
+localStorage.setItem('quizStats',JSON.stringify(stats));
+localStorage.setItem('quizSettings',JSON.stringify(settings));
+}
+function login(){
+let name=$('loginName').value.trim();
+if(!name)return toast('اكتب اسمك أولاً');
+if(!user)user={name,gender:'',photo:''};
+else user.name=name;
+save();refresh();$('login').classList.add('hidden');$('app').classList.remove('hidden');showPage('home');
+}
+function refresh(){
+if(!user)return;
+$('welcome').textContent=user.name+' 👋';
+$('profileName').textContent=user.name;
+$('editName').value=user.name;
+$('gender').value=user.gender||'';
+$('avatar').src=user.photo||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100%" height="100%" fill="#7960a9"/><text x="50%" y="58%" font-size="45" text-anchor="middle" fill="white">👤</text></svg>');
+let total=0,wins=0,plays=0;
+Object.values(stats).forEach(s=>{total+=s.correct;wins+=s.wins;plays+=s.plays});
+$('homeCorrect').textContent=total;
+$('homeWins').textContent=wins;
+$('profilePlays').textContent=plays;
+$('profileWins').textContent=wins;
+let rank=total>=50&&wins>=5?'محترف 🏆':total>=20&&wins>=2?'متوسط ⭐':'مبتدئ 🌱';
+$('rankName').textContent=rank;
+let progress=rank.startsWith('مبتدئ')?Math.min(100,total/20*100):rank.startsWith('متوسط')?Math.min(100,(total-20)/30*100):100;
+$('rankBar').style.width=progress+'%';
+$('rankText').textContent=rank.startsWith('محترف')?'وصلت إلى أعلى مستوى!':`تقدمك ${Math.round(progress)}% نحو المستوى التالي`;
+$('musicToggle').checked=settings.music;
+$('vibrateToggle').checked=settings.vibrate;
+$('darkToggle').checked=settings.dark;
+document.body.classList.toggle('light',!settings.dark);
+renderAchievements();
+}
+function showPage(page){
+['home','levels','game','result','profile','achievements','sound','about','settings'].forEach(p=>$(p).classList.add('hidden'));
+$(page).classList.remove('hidden');
+if(page==='profile'||page==='achievements'||page==='sound'||page==='settings')refresh();
+}
+function drawer(open){$('drawer').classList.toggle('hidden',!open)}
+function toast(msg){
+let t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.append(t);setTimeout(()=>t.remove(),1700);
+}
+function saveProfile(){
+user.name=$('editName').value.trim()||user.name;
+user.gender=$('gender').value;
+save();refresh();toast('تم الحفظ ✓');
+}
+$('photoInput').addEventListener('change',e=>{
+let file=e.target.files[0];if(!file)return;
+let reader=new FileReader();
+reader.onload=()=>{
+user.photo=reader.result;save();refresh();toast('تم تحديث الصورة');
+};
+reader.readAsDataURL(file);
+});
+function startGame(l){
+level=l;index=0;correct=0;wrong=0;
+showPage('game');$('levelLabel').textContent=l;
+renderQuestion();
+}
+function renderQuestion(){
+selected=null;answered=false;
+let q=questions[level][index];
+$('counter').textContent=String(index+1).padStart(2,'0')+' من 10';
+$('questionText').textContent=q[0];
+$('feedback').innerHTML='';
+$('answerBtn').classList.remove('hidden');
+$('nextBtn').classList.add('hidden');
+$('options').innerHTML='';
+questions[level].forEach((_,i)=>{
+let s=document.createElement('span');
+s.className=i<=index?'done':'';
+$('progress').appendChild(s);
+});
+$('progress').innerHTML=Array.from({length:10},(_,i)=>`<span class="${i<=index?'done':''}"></span>`).join('');
+q[1].forEach((option,i)=>{
+let b=document.createElement('button');
+b.className='option';
+b.textContent=option;
+b.onclick=()=>selectOption(i);
+$('options').appendChild(b);
+});
+}
+function selectOption(i){
+if(answered)return;
+selected=i;
+[...$('options').children].forEach((b,n)=>b.classList.toggle('selected',n===i));
+vibrate(20);
+}
+function submitAnswer(){
+if(selected===null)return toast('اختار إجابة الأول');
+if(answered)return;
+answered=true;
+let q=questions[level][index];
+let isRight=selected===q[2];
+if(isRight){correct++;celebrate();sound(true);vibrate(45)}
+else{wrong++;sound(false);vibrate(90)}
+$('feedback').innerHTML=`<div class="feedback ${isRight?'good':'bad'}">${isRight?'✓ إجابة صحيحة!':'✕ إجابة خاطئة!'}</div>`;
+$('answerBtn').classList.add('hidden');
+$('nextBtn').classList.remove('hidden');
+$('nextBtn').textContent=index===9?'عرض النتيجة 🏆':'السؤال التالي ←';
+}
+function nextQuestion(){
+if(index===9){finishGame();return}
+index++;renderQuestion();
+}
+function finishGame(){
+let s=stats[level]||{correct:0,wrong:0,wins:0,losses:0,plays:0};
+s.correct+=correct;s.wrong+=wrong;s.plays++;
+// الفوز عند 6 إجابات صحيحة أو أكثر
+if(correct>=6)s.wins++;else s.losses++;
+stats[level]=s;save();refresh();
+$('score').textContent=correct+'/10';
+$('rightCount').textContent=correct;
+$('wrongCount').textContent=wrong;
+$('resultTitle').textContent=correct>=6?'أحسنت! فزت 🎉':'حظ أوفر!';
+$('resultIcon').textContent=correct>=6?'🏆':'💪';
+$('resultText').textContent=`أجبت عن ${correct} أسئلة صحيحة من أصل 10`;
+$('resultStatus').textContent=correct>=6?'مبروك! حققت الفوز.':'حاول مرة أخرى وطور نتيجتك.';
+showPage('result');
+}
+function renderAchievements(){
+$('achievementCards').innerHTML=['Easy','Normal','Hard'].map(l=>{
+let s=stats[l]||{correct:0,wrong:0,wins:0,losses:0,plays:0};
+return `<div class="card" style="margin:15px 0"><h2>${l}</h2><div class="grid2">
+<div class="stat"><strong>${s.correct}</strong>إجابات صحيحة</div>
+<div class="stat"><strong>${s.wrong}</strong>إجابات خاطئة</div>
+<div class="stat"><strong>${s.wins}</strong>مرات الفوز</div>
+<div class="stat"><strong>${s.losses}</strong>مرات الخسارة</div>
+</div></div>`;
+}).join('');
+}
+function toggleTheme(){
+settings.dark=$('darkToggle').checked;save();refresh();
+}
+function saveSettings(){
+settings.vibrate=$('vibrateToggle').checked;save();
+}
+function toggleMusic(){
+settings.music=$('musicToggle').checked;save();
+if(settings.music)startMusic();else stopMusic();
+}
+let audioCtx=null,osc=null,musicTimer=null;
+function startMusic(){
+if(!settings.music||musicTimer)return;
+try{
+audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+let notes=[261.63,329.63,392,329.63];
+let i=0;
+musicTimer=setInterval(()=>{
+if(!settings.music)return;
+let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.type='sine';o.frequency.value=notes[i++%notes.length];
+g.gain.setValueAtTime(.0001,audioCtx.currentTime);
+g.gain.exponentialRampToValueAtTime(.025,audioCtx.currentTime+.2);
+g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+1.4);
+o.connect(g);g.connect(audioCtx.destination);
+o.start();o.stop(audioCt
